@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.yjs.webshop.mapper.AdMessageMapper" >
+  <resultMap id="BaseResultMap" type="com.yjs.webshop.entity.AdminMessage" >
+    <id column="messageid" property="messageid" jdbcType="INTEGER" />
+    <result column="fromid" property="fromid" jdbcType="VARCHAR" />
+    <result column="toid" property="toid" jdbcType="VARCHAR" />
+    <result column="context" property="context" jdbcType="VARCHAR" />
+    <result column="type" property="type" jdbcType="VARCHAR" />
+    <result column="time" property="time" jdbcType="TIMESTAMP" />
+  </resultMap>
+  
+  <resultMap id="AdMessageWithUserResultMap" type="com.yjs.webshop.entity.AdminMessage" extends="BaseResultMap">
+    <association property="fromUser" javaType="com.yjs.webshop.entity.User">
+      <id column="from_userid" property="userid" jdbcType="VARCHAR" />
+      <result column="from_username" property="username" jdbcType="VARCHAR" />
+    </association>
+    <association property="toUser" javaType="com.yjs.webshop.entity.User">
+      <id column="to_userid" property="userid" jdbcType="VARCHAR" />
+      <result column="to_username" property="username" jdbcType="VARCHAR" />
+    </association>
+  </resultMap>
+  
+  <sql id="Base_Column_List" >
+    messageid, fromid, toid, context, type, time
+  </sql>
+  
+  <!-- 根据发送者和接收者查询消息列表 -->
+  <select id="selectMessages" resultMap="AdMessageWithUserResultMap">
+    select 
+    am.messageid, am.fromid, am.toid, am.context, am.type, am.time,
+    u1.userid as from_userid, u1.username as from_username,
+    u2.userid as to_userid, u2.username as to_username
+    from admessage am
+    left join user u1 on am.fromid = u1.userid
+    left join user u2 on am.toid = u2.userid
+    where (am.fromid = #{fromid} and am.toid = #{toid}) 
+       or (am.fromid = #{toid} and am.toid = #{fromid})
+    order by am.time asc
+  </select>
+  
+  <!-- 查询所有消息 -->
+  <select id="selectAllMessages" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from admessage
+    order by time desc
+  </select>
+  
+  <!-- 根据接收者ID查询所有消息（用于显示客户列表） -->
+  <select id="selectMessagesByToId" resultMap="BaseResultMap" parameterType="java.lang.String">
+    select 
+    <include refid="Base_Column_List" />
+    from admessage
+    where toid = #{toid}
+    order by time desc
+  </select>
+  
+  <!-- 插入消息 -->
+  <insert id="insert" parameterType="com.yjs.webshop.entity.AdminMessage" >
+    insert into admessage (messageid, fromid, toid, context, type, time)
+    values (#{messageid,jdbcType=INTEGER}, #{fromid,jdbcType=VARCHAR}, #{toid,jdbcType=VARCHAR}, 
+      #{context,jdbcType=VARCHAR}, #{type,jdbcType=VARCHAR}, #{time,jdbcType=TIMESTAMP})
+  </insert>
+  
+  <!-- 选择性插入消息 -->
+  <insert id="insertSelective" parameterType="com.yjs.webshop.entity.AdminMessage" >
+    insert into admessage
+    <trim prefix="(" suffix=")" suffixOverrides="," >
+      <if test="messageid != null" >
+        messageid,
+      </if>
+      <if test="fromid != null" >
+        fromid,
+      </if>
+      <if test="toid != null" >
+        toid,
+      </if>
+      <if test="context != null" >
+        context,
+      </if>
+      <if test="type != null" >
+        type,
+      </if>
+      time,
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides="," >
+      <if test="messageid != null" >
+        #{messageid,jdbcType=INTEGER},
+      </if>
+      <if test="fromid != null" >
+        #{fromid,jdbcType=VARCHAR},
+      </if>
+      <if test="toid != null" >
+        #{toid,jdbcType=VARCHAR},
+      </if>
+      <if test="context != null" >
+        #{context,jdbcType=VARCHAR},
+      </if>
+      <if test="type != null" >
+        #{type,jdbcType=VARCHAR},
+      </if>
+      now(),
+    </trim>
+  </insert>
+  
+  <!-- 更新消息为已读状态（根据发送者ID） -->
+  <update id="updateReadMessage" parameterType="java.lang.String">
+    update admessage
+    set type = '1' 
+    where fromid = #{fromid} and type = '0'
+  </update>
+  
+  <!-- 更新接收者收到的消息为已读状态（根据接收者ID和发送者ID） -->
+  <update id="updateReadMessageByToId">
+    update admessage
+    set type = '1' 
+    where toid = #{toid} and fromid = #{fromid} and type = '0'
+  </update>
+  
+  <!-- 统计每个发送者发送给指定接收者的未读消息数量 -->
+  <select id="countUnreadMessagesByFromId" parameterType="java.lang.String" resultType="java.util.HashMap">
+    select fromid, count(*) as unreadCount
+    from admessage
+    where toid = #{toid} and type = '0'
+    group by fromid
+  </select>
+  
+  <!-- 统计发送给指定用户的总未读消息数量 -->
+  <select id="countTotalUnreadMessages" parameterType="java.lang.String" resultType="int">
+    select count(*)
+    from admessage
+    where toid = #{toid} and type = '0'
+  </select>
+</mapper>
+

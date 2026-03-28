@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.yjs.webshop.mapper.MessageMapper" >
+  <resultMap id="BaseResultMap" type="com.yjs.webshop.entity.Message" >
+    <result column="fromid" property="fromid" jdbcType="VARCHAR" />
+    <result column="toid" property="toid" jdbcType="VARCHAR" />
+    <result column="context" property="context" jdbcType="VARCHAR" />
+    <result column="type" property="type" jdbcType="VARCHAR" />
+    <result column="time" property="time" jdbcType="TIMESTAMP" />
+  </resultMap>
+  <select id="selectallmessage"  resultMap="BaseResultMap">
+  select * from seller_message 
+  </select>
+  <select id="selectmessage" parameterType="String" resultMap="BaseResultMap">
+  select * from seller_message where fromid = #{fromid} or toid = #{fromid}
+  </select>
+  <!-- 根据发送者和接收者查询聊天记录 -->
+  <select id="selectMessagesBetweenUsers" resultMap="BaseResultMap">
+  select * from seller_message 
+  where (fromid = #{fromid} and toid = #{toid}) or (fromid = #{toid} and toid = #{fromid})
+  order by time asc
+  </select>
+  <update id="updatereadmessage" parameterType="String">
+  update seller_message
+  set type = 1 where fromid = #{fromid}
+  </update>
+  <insert id="insert" parameterType="com.yjs.webshop.entity.Message" >
+    insert into seller_message (fromid, toid, context, 
+      type,time)
+    values (#{fromid,jdbcType=VARCHAR}, #{toid,jdbcType=VARCHAR}, #{context,jdbcType=VARCHAR}, 
+      #{type,jdbcType=VARCHAR},now())
+  </insert>
+  <insert id="insertSelective" parameterType="com.yjs.webshop.entity.Message" >
+    insert into seller_message
+    <trim prefix="(" suffix=")" suffixOverrides="," >
+      <if test="fromid != null" >
+        fromid,
+      </if>
+      <if test="toid != null" >
+        toid,
+      </if>
+      <if test="context != null" >
+        context,
+      </if>
+      <if test="type != null" >
+        type,
+      </if>
+      time,
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides="," >
+      <if test="fromid != null" >
+        #{fromid,jdbcType=VARCHAR},
+      </if>
+      <if test="toid != null" >
+        #{toid,jdbcType=VARCHAR},
+      </if>
+      <if test="context != null" >
+        #{context,jdbcType=VARCHAR},
+      </if>
+      <if test="type != null" >
+        #{type,jdbcType=VARCHAR},
+      </if>
+      now(),
+    </trim>
+  </insert>
+  
+  <!-- 统计每个发送者发送给指定接收者的未读消息数量 -->
+  <select id="countUnreadMessagesByFromId" parameterType="String" resultType="java.util.HashMap">
+    select fromid, count(*) as unreadCount
+    from seller_message
+    where toid = #{toid} and type = '0'
+    group by fromid
+  </select>
+  
+  <!-- 统计发送给指定用户的总未读消息数量 -->
+  <select id="countTotalUnreadMessages" parameterType="String" resultType="int">
+    select count(*)
+    from seller_message
+    where toid = #{toid} and type = '0'
+  </select>
+  
+  <!-- 获取与指定用户聊过天的所有商家ID列表 -->
+  <select id="selectSellerIdsByCustomerId" parameterType="String" resultType="String">
+    select distinct toid as sellerid
+    from seller_message
+    where fromid = #{customerId} and toid in (select userid from user where type = 'seller')
+    union
+    select distinct fromid as sellerid
+    from seller_message
+    where toid = #{customerId} and fromid in (select userid from user where type = 'seller')
+  </select>
+</mapper>

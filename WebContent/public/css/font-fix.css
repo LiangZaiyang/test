@@ -1,0 +1,18 @@
+/* FontAwesome字体路径修复 */
+/* 这个文件用于修复amazeui.min.css中引用的FontAwesome字体404错误 */
+/* 由于amazeui使用的是自己的图标系统，FontAwesome字体不是必需的 */
+
+/* 覆盖FontAwesome字体声明，使用系统字体作为后备 */
+@font-face {
+  font-family: 'FontAwesome';
+  src: local('Arial');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* 注意：如果仍然出现404错误，可以：
+   1. 从FontAwesome官网下载字体文件并放到 public/fonts/ 目录
+   2. 或者忽略这些错误（不影响功能，只是控制台会有警告）
+   3. 或者使用CDN版本的FontAwesome CSS
+*/
+

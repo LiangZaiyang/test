@@ -1,0 +1,181 @@
+@charset "UTF-8";
+body{
+	width:100%;
+	height:100%;
+	min-height:100%;
+}
+a,
+a:hover{
+	text-decoration:none;
+}
+.navbar {
+	margin-bottom:0px;
+}
+.tips {
+	width:100%;
+	height: 75px;
+}
+.tip-success {
+	
+    text-align: center;
+	
+}
+.priceSelect {
+	width:100px;
+}
+.searchBox{
+	width:600px;
+	margin-bottom:20px;
+	line-height:34px;	
+}
+.prcieNum {
+	font-weight: bold;
+    font-size:  22px;
+    color: #f40;
+
+}
+
+.addToCart{
+	background:#f40;
+	border:#f40;
+}
+.searchBtn {
+	
+	background:#f40;
+	border:#f40;
+}
+.addToCart:hover{
+	background:#F22D00;
+	border:#F22D00;
+}
+.searchBtn:hover{
+	background:#F22D00;
+	border:#F22D00;
+}
+.thumbnail {
+	
+}
+.cartItem {
+	height:200px;
+	line-height: 200px;
+}
+#back-to-top {
+	float:right;
+	cursor:pointer
+}
+.footer {
+	
+}
+
+/* 评论功能样式 */
+.rating-group {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    margin: 10px 0;
+}
+
+.rating-group input[type="radio"] {
+    display: none;
+}
+
+.rating-group label.rating-star {
+    font-size: 24px;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s;
+    margin-right: 5px;
+}
+
+.rating-group input[type="radio"]:checked ~ label.rating-star,
+.rating-group label.rating-star:hover,
+.rating-group label.rating-star:hover ~ label.rating-star {
+    color: #ffd700;
+}
+
+.rating-group input[type="radio"]:checked ~ label.rating-star {
+    color: #ffd700;
+}
+
+.review-item {
+    margin-bottom: 15px;
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    background-color: #fff;
+}
+
+.review-item .panel-heading {
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 10px 15px;
+}
+
+.review-item .panel-body {
+    padding: 15px;
+}
+
+.review-item .panel-body p {
+    margin-bottom: 10px;
+    line-height: 1.6;
+    color: #333;
+}
+
+.review-item small {
+    color: #999;
+    font-size: 12px;
+}
+
+.reviews-list {
+    margin-top: 20px;
+}
+
+.review-statistics {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-radius: 5px;
+}
+
+.review-statistics .average-rating {
+    font-size: 24px;
+    font-weight: bold;
+    color: #f40;
+}
+
+.review-statistics .review-count {
+    color: #666;
+    margin-left: 10px;
+}
+
+/* 评论筛选按钮样式 */
+.review-filter-buttons {
+    margin-bottom: 20px;
+    padding: 10px 0;
+}
+
+.review-filter-buttons button {
+    margin-right: 10px;
+    margin-bottom: 5px;
+}
+
+.review-filter-buttons button.active {
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.review-filter-buttons .btn-success.active {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.review-filter-buttons .btn-danger.active {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.review-filter-buttons .btn-default.active {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+}
